@@ -73,7 +73,7 @@ These follow the Switch version of Skyrim.
 
 ## Reporting a bug
 
-Open an [issue](../../issues), or message [u/trickyproject](https://www.reddit.com/user/trickyproject) on Reddit. Please include:
+Open an [issue](../../issues), or message [u/tricky_project](https://www.reddit.com/user/tricky_project) on Reddit. Please include:
 
 - What happened, and where you were in the game
 - The zip from the installer's bug report button (it never includes game files or saves)
