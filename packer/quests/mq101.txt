@@ -1,0 +1,875 @@
+# Unbound (MQ101): from the cart ride into Helgen to the escape through the keep.
+#
+# Written for Mudcrab's quest engine (see quests.rs for the language). Places are Skyrim's own
+# quest markers by editor ID (@MQ101RalofMarker6 is "x y z heading"), lines are Skyrim's own
+# (found by their text in Skyrim.esm, voiced from the game's voice files), so the scene plays out
+# where and as the game stages it. The script itself is Mudcrab's.
+
+quest MQ101 "Unbound"
+objective MQ101 30
+objective MQ101 50
+objective MQ101 60
+objective MQ101 65
+objective MQ101 100
+quest MQ102 "Before the Storm"
+objective MQ102 10
+
+# Clips the opening plays (beyond the usual idle, walk and fight).
+anims human cart_a IdleCartPrisonerAIdle cartprisoneraidle 15 loop
+anims human cart_b IdleCartPrisonerBIdle cartprisonerbidle 15 loop
+anims human cart_c IdleCartPrisonerCIdle cartprisonercidle 15 loop
+anims human cart_d IdleCartPrisonerDIdle cartprisonerdidle 15 loop
+anims human cart_driver IdleCartDriverIdle cartdriveridle 15 loop
+anims human bound IdleBound offsetboundstanding 15 loop
+anims human headsman_idle IdleExecutionerIdle aoexecutioneridle 15 loop
+anims human headsman_chop IdleExecutionerChop aoexecutionerchop 15 once
+anims human headsman_player IdleExecutionerChopPlayer aoexecutionerchopplayerraiseaxe 15 once
+anims human headsman_alduin IdleExecutionerAlduin aoexecutioneralduinreaction 15 once
+anims human block_enter IdleExecuteeEnter aoexecutioneeenter 15 once
+anims human block_idle IdleExecuteeIdle aoexecutioneeidle 15 loop
+anims human block_chop IdleExecuteeChop aoexecutioneechop 15 once
+anims human kneel IdleBoundKneel aoboundkneesidle 15 loop
+anims human pray IdlePray mt_idle 15 loop
+anims dragon tower_approach AlduinTowerApproach special_alduintowerapproach 30 once
+anims dragon tower_land AlduinTowerLand mtlandvertical_tower 30 once
+anims dragon tower_idle AlduinTowerIdle special_alduintoweridle 30 loop
+anims dragon tower_inhale AlduinTowerInhale special_alduintowerinhale 30 once
+anims dragon tower_exhale AlduinTowerExhale special_alduintowerexhale 30 once
+anims dragon tower_roar AlduinTowerRoar special_perchalduintowerroar 30 once
+anims dragon tower_takeoff AlduinTowerTakeoff mttakeoff_towerattack 30 once
+anims dragon fly AlduinFly mtfastforward_flap 30 loop
+anims dragon glide AlduinGlide mtforward_glide 30 loop
+anims dragon bank_left AlduinBankLeft mtforward_glidebankleft 30 loop
+anims dragon bank_right AlduinBankRight mtforward_glidebankright 30 loop
+anims dragon hover AlduinHover mtidle_hover 30 loop
+anims dragon breathe AlduinBreathe shout_flightexhaleflame 30 once
+anims dragon perch_idle AlduinPerchIdle special_perchtoweridle 30 loop
+anims dragon perch_breathe AlduinPerchBreathe shout_towerexhaleflame 30 once
+
+# ---------------------------------------------------------------------------------------
+# Helgen, outside.
+
+area helgen_
+switch MQ101AlduinAttackEnableMarker1
+# The burning town: rubble that closes off the streets (one way through, to the keep), the
+# smoke, and the stones Alduin knocks out of the tower.
+switch dunCGRubbleAMarker
+switch dunCGRubbleBMarker
+switch dunCGRubbleCMarker
+switch dunCGRubbleDMarker
+switch dunCGRubbleEMarker
+switch dunCGHouseBlocker01Marker
+switch dunCGSmokeAMarker
+switch dunCGSmokeBMarker
+switch dunCGSmokeDMarker
+switch dunCGSmokeEMarker
+switch dunCGARockDebrisREF
+switch dunCGFakeExplosionB02TriggerREF
+named MQ101Cart1Ref
+named MQ101Cart2Ref
+named MQ101HelgenEastGate
+# The tower wall the dragon smashes (Skyrim's collapsing wall piece) is left out of the pack
+# altogether: the tower's own walls already have the gap, so it is open from the start and
+# the player can run and jump straight through it onto the inn.
+remove dunCGTowerHole01REF
+
+actor ralof 0002BF9E
+actor hadvar 0002BFA2
+actor lokir MQ101PrisonerRef
+actor driver_a MQ101CartDriverA
+actor driver_b MQ101CartDriverB
+actor broder MQ101StormcloakPrisoner01Ref
+actor prisoner2 MQ101StormcloakPrisoner02RefNEW
+actor prisoner3 MQ101StormcloakPrisoner03Ref
+actor prisoner4 MQ101StormcloakPrisoner04RefNEW
+actor captain MQ101ImperialSoldierFort01Ref
+actor gate_soldier MQ101SoldierHelgen01REF
+actor archer1 MQ101HelgenArcher1NewREF
+actor archer2 MQ101HelgenArcher2NewREF
+actor gunnar 000AAF96
+actor torolf 000AAF97
+actor haming 000AAF98
+actor matlara 000AAF99
+actor ingrid 000AAF9A
+actor vilod 000AAF9B
+actor horse_lead MQ101Cart1HorseREF
+actor horse_ours MQ101Cart2HorseREF
+actor alduin MQ101AlduinREF
+actor tullius new GeneralTullius MQ101TulliusToElenwenMarker
+actor ulfric new Ulfric MQ101UlfricMarker1
+actor elenwen new Elenwen MQ101ElenwenTulliusMarker
+actor justiciar1 new MQ101Justiciar MQ101Justiciar1TulliusMarker
+actor justiciar2 new MQ101Justiciar MQ101Justiciar2TulliusMarker
+actor headsman new MQ101Headsman MQ101HeadsmanMarker1
+actor priestess new MQ101ImperialPriest MQ101PriestStartMarker
+
+# ---------------------------------------------------------------------------------------
+# The opening: everyone in their places, on the road south of Helgen.
+
+thread main
+  savepoint start
+  start_quest MQ101
+  fade out 0
+  player_control 0
+  player_bound 1
+  # The cart ride's own music (MUS_Special_CartIntro), until the carts stop in Helgen.
+  music cart
+  clear_inventory
+  give 0003C9FE 1 equip
+  give 0003CA00 1 equip
+  area_load helgen_ @MQ101PlayerStartMarker
+  # The two carts and their horses, on Skyrim's own route into Helgen.
+  show horse_lead
+  show horse_ours
+  cart lead MQ101Cart1Ref horse_lead 2.4
+  cart_route lead @@MQ101CartHorse1Marker1 @@MQ101CartHorse1Marker3 @@MQ101CartHorse1Marker3a @@MQ101CartHorse1Marker4 @MQ101CartHorse1Marker5
+  cart ours MQ101Cart2Ref horse_ours 2.4
+  cart_route ours @@MQ101CartHorse2Marker1 @@MQ101CartHorse1Marker3 @@MQ101CartHorse1Marker3a @@MQ101CartHorse1Marker4 @@MQ101CartHorse2Marker5
+  # Seats. Skyrim's cart idles (IdleCartPrisonerA..D, IdleCartDriver) put each passenger in
+  # their place from the cart's origin, so everyone sits at the origin with no offset. The
+  # player sits on the left bench (seen from behind), on the inside, seat C, facing Ralof
+  # across on D; Lokir has the outside seat beside them (A, at the back) and Ulfric the outside
+  # seat beside Ralof (B). The player's eye is where seat C's head is in Skyrim's idle (worked
+  # out from Lokir's skeleton); the numbers after the heading are used if it cannot be.
+  player_seat_pose ours lokir cart_c 90 -0.52 3.06 -2.0
+  seat ralof ours 0 0 0 0 cart_d
+  seat lokir ours 0 0 0 0 cart_a
+  seat ulfric ours 0 0 0 0 cart_b
+  seat driver_b ours 0 0 0 0 cart_driver
+  seat broder lead 0 0 0 0 cart_a
+  seat prisoner2 lead 0 0 0 0 cart_b
+  seat prisoner3 lead 0 0 0 0 cart_c
+  seat prisoner4 lead 0 0 0 0 cart_d
+  seat driver_a lead 0 0 0 0 cart_driver
+  # Waiting in Helgen.
+  put tullius @MQ101TulliusToElenwenMarker
+  put elenwen @MQ101ElenwenTulliusMarker
+  put justiciar1 @MQ101Justiciar1TulliusMarker
+  put justiciar2 @MQ101Justiciar2TulliusMarker
+  # The people the quest brings start hidden: show them (Tullius's party, the headsman and the
+  # priestess of Arkay at the block).
+  show tullius
+  show elenwen
+  show justiciar1
+  show justiciar2
+  put hadvar @MQ101HadvarMarker5c
+  anim hadvar headsman_idle
+  anim hadvar -
+  put captain @MQ101CaptainToMarker7Start
+  put headsman @MQ101HeadsmanMarker2
+  show headsman
+  anim headsman headsman_idle
+  put priestess @MQ101PriestWaitMarker1
+  show priestess
+  anim priestess pray
+  put torolf @MQ101TorolfStartMarker
+  put haming @MQ101TorriStartMarker
+  put alduin @MQ101AlduinREF
+  hide alduin
+  cart_go lead
+  cart_go ours
+  start gate_opener
+  wait 1
+  fade in 3
+  wait 2.5
+  sayw ralof "Hey, you. You're finally awake."
+  sayw ralof "You were trying to cross the border, right?"
+  wait 0.5
+  sayw lokir "Damn you Stormcloaks."
+  sayw ralof "We're all brothers and sisters in binds now, thief."
+  sayw driver_b "Shut up back there!"
+  wait 1
+  sayw lokir "And what's wrong with him, huh?"
+  sayw ralof "Watch your tongue. You're speaking to Ulfric Stormcloak"
+  sayw lokir "Ulfric? The Jarl of Windhelm?"
+  sayw ralof "I don't know where we're going, but Sovngarde awaits."
+  sayw lokir "No, this can't be happening. This isn't happening."
+  wait 1
+  sayw ralof "Hey, what village are you from horse thief?"
+  sayw lokir "Why do you care?"
+  sayw ralof "A Nord's last thoughts should be of home."
+  sayw lokir "Rorikstead. I'm... I'm from Rorikstead."
+  # The east gate.
+  wait_cart_near ours @MQ101HelgenEastGate 14
+  sayw gate_soldier "General Tullius, sir! The headsman is waiting!"
+  sayw tullius "Good. Let's get this over with."
+  sayw lokir "Shor, Mara, Dibella, Kynareth, Akatosh. Divines, please help me."
+  wait 1
+  sayw ralof "Look at him, General Tullius the Military Governor."
+  sayw ralof "And it looks like the Thalmor are with him."
+  wait 1.5
+  sayw ralof "This is Helgen. I used to be sweet on a girl from here."
+  sayw ralof "Funny, when I was a boy, Imperial walls and towers used to make me feel so safe."
+  # Townsfolk watch the carts go by.
+  sayw haming "Who are they, daddy? Where are they going?"
+  sayw torolf "You need to go inside, little cub."
+  sayw haming "Why? I want to watch the soldiers."
+  sayw torolf "Inside the house. Now."
+  sayw haming "Yes, papa."
+  hide haming
+  walk tullius @MQ101TulliusMarker6
+  walk elenwen @MQ101ElenwenMarker5
+  walk justiciar1 @MQ101TulliusMarker5
+  hide justiciar2
+  wait_cart ours
+  music none
+  sayw lokir "Why are we stopping?"
+  sayw ralof "Why do you think? End of the line."
+  wait 0.5
+  sayw ralof "Let's go. Shouldn't keep the gods waiting for us."
+  goto arrival
+
+# ---------------------------------------------------------------------------------------
+# Off the carts, the roll call, and Lokir's run.
+
+  label arrival
+  stage MQ101 5
+  sayw captain "Get these prisoners out of the carts. Move it!"
+  unseat ralof @MQ101RalofMarker1a
+  unseat lokir @MQ101Cart2LokirMarker1
+  unseat ulfric @MQ101UlfricMarker1a
+  unseat broder @MQ101StormcloakPrisoner1Marker5
+  unseat prisoner2 @MQ101StormcloakPrisoner2Marker5
+  unseat prisoner3 @MQ101StormcloakPrisoner3Marker5
+  unseat prisoner4 @MQ101StormcloakPrisoner4Marker5
+  unseat driver_a @MQ101Guard2Marker5
+  unseat driver_b @MQ101Guard1Marker5
+  player_unseat @MQ101PlayertoLineupMarker1
+  # The line in Skyrim's order, facing Hadvar and his list: Ulfric at the front, then Ralof,
+  # Lokir and the player at the back. Until the dragon comes the game walks the player (they
+  # can still look around).
+  walk ulfric @MQ101HadvarMarker5c+15,115,0,3.10
+  walk ralof @MQ101HadvarMarker5c+15,195,0,3.10
+  walk lokir @MQ101HadvarMarker5c+15,275,0,3.10
+  player_walk @MQ101HadvarMarker5c+15,360,0,3.10
+  wait_walk lokir
+  wait_walk ralof
+  wait_walk ulfric
+  anim ralof bound
+  anim lokir bound
+  anim ulfric bound
+  anim broder bound
+  anim prisoner2 bound
+  anim prisoner3 bound
+  anim prisoner4 bound
+  sayw lokir "No! Wait! We're not rebels!"
+  sayw ralof "Face your death with some courage, thief."
+  sayw lokir "You've got to tell them! We weren't with you! This is a mistake!"
+  walk captain @MQ101FortSoldier1Marker5
+  wait 1
+  sayw captain "Step towards the block when we call your name. One at a time."
+  sayw ralof "Empire loves their damn lists."
+  anim hadvar -
+  face hadvar player
+  sayw hadvar "Ulfric Stormcloak. Jarl of Windhelm."
+  sayw ralof "It has been an honor, Jarl Ulfric!"
+  walk ulfric @MQ101UlfricMarker6
+  sayw hadvar "Ralof of Riverwood."
+  walk ralof @MQ101RalofMarker6
+  sayw hadvar "Lokir of Rorikstead."
+  sayw lokir "No, I'm not a rebel. You can't do this!"
+  anim lokir -
+  walk lokir @MQ101LokirMarker2 run
+  wait 1
+  sayw captain "Halt!"
+  sayw lokir "You're not going to kill me!"
+  sayw captain "Archers!"
+  kill lokir
+  wait 1.5
+  sayw captain "Anyone else feel like running?"
+  wait 0.5
+  sayw hadvar "Wait. You there. Step forward."
+  face hadvar player
+  player_walk_to hadvar 1.2
+  wait_player_walk
+  sayw hadvar "Who are you?"
+  race_menu
+  sayrace hadvar "You picked a bad time to come home to Skyrim, kinsman."
+  if female == 1 not_on_list_female
+  sayw hadvar "Captain. What should we do? He's not on the list."
+  sayw captain "Forget the list. He goes to the block."
+  goto by_your_orders
+  label not_on_list_female
+  sayw hadvar "Captain. What should we do? She's not on the list."
+  sayw captain "Forget the list. She goes to the block."
+  label by_your_orders
+  sayw hadvar "By your orders, Captain."
+  sayrace hadvar "I'm sorry. At least you'll die here, in your homeland."
+  sayw hadvar "Follow the Captain, prisoner."
+  walk captain @MQ101FortSoldier1Marker7
+  walk hadvar @MQ101HadvarMarker6
+  objective MQ101 30 off
+  player_walk @MQ101PlayerMarker6
+  wait_player_walk
+  player_look @MQ101UlfricMarker6
+  anim ulfric bound
+  anim ralof bound
+
+# ---------------------------------------------------------------------------------------
+# The execution.
+
+  stage MQ101 10
+  walk tullius @MQ101TulliustoUlfricMarker2
+  wait_walk tullius
+  face tullius ulfric
+  sayw tullius "Ulfric Stormcloak. Some here in Helgen call you a hero."
+  sayw tullius "You started this war, plunged Skyrim into chaos"
+  sayw ulfric "(muffled grunts)"
+  wait 1
+  dragon_roar_far
+  sayw hadvar "What was that?"
+  sayw tullius "It's nothing. Carry on."
+  sayw captain "Yes, General Tullius."
+  sayw tullius "Give them their last rites."
+  walk priestess @MQ101PriestIdleMarkerREF
+  wait_walk priestess
+  face priestess player
+  anim priestess pray
+  sayw priestess "As we commend your souls to Aetherius"
+  sayw broder "For the love of Talos, shut up and let's get this over with."
+  sayw priestess "As you wish."
+  sayw broder "Come on, I haven't got all morning."
+  anim broder -
+  walk broder @MQ101ChoppingBlock
+  # Everyone watches the block.
+  face ulfric @MQ101ChoppingBlock
+  face ralof @MQ101ChoppingBlock
+  face prisoner2 @MQ101ChoppingBlock
+  face prisoner3 @MQ101ChoppingBlock
+  face prisoner4 @MQ101ChoppingBlock
+  face priestess @MQ101ChoppingBlock
+  wait_walk broder
+  sayw broder "My ancestors are smiling at me, Imperials. Can you say the same?"
+  anim broder block_idle
+  anim_once headsman headsman_chop
+  wait 2.6
+  kill broder
+  sayw prisoner2 "You Imperial bastards!"
+  sayw gate_soldier "Justice!"
+  sayw elenwen "Death to the Stormcloaks!"
+  sayw ralof "As fearless in death as he was in life."
+  anim headsman headsman_idle
+  sayrace captain "Next, the Nord in the rags!"
+  dragon_roar_far
+  sayw hadvar "There it is again. Did you hear that?"
+  sayw captain "I said, next prisoner!"
+  sayw hadvar "To the block, prisoner. Nice and easy."
+  # The headsman steps round to the keep side of the block, so the prisoner's last view (head
+  # on the block) is up at him with the keep tower behind him, where the dragon lands.
+  walk headsman @MQ101ChoppingBlock+105,-40,0,5.08
+  player_walk @MQ101PlayerMarker8
+  wait_player_walk
+  wait_walk headsman
+  anim headsman headsman_idle
+  player_kneel @MQ101ChoppingBlock+0,0,0,1.37
+  wait 0.4
+  # Every eye on the prisoner at the block.
+  face tullius player
+  face captain player
+  face hadvar player
+  face priestess player
+  face elenwen player
+  face justiciar1 player
+  face justiciar2 player
+  face ulfric player
+  face ralof player
+  face prisoner2 player
+  face prisoner3 player
+  face prisoner4 player
+  face gate_soldier player
+  face headsman player
+  wait 0.8
+  # The dragon.
+  show alduin
+  fly alduin 38 @MQ101AlduinApproachPatrol1 @dunCGAlduinApproachMiddleStartMarker @MQ101AlduinOrbitMarker @MQ101AlduinPerchMarker1
+  anim_once headsman headsman_player
+  sayw tullius "What in Oblivion is that?"
+  sayw captain "Sentries! What do you see?"
+  sayw gate_soldier "It's in the clouds!"
+  wait_fly alduin
+  land alduin @MQ101AlduinPerchMarker1 tower_land
+  player_look @MQ101AlduinPerchMarker1
+  dragon_anim alduin tower_idle
+  sayw prisoner2 "Dragon!"
+  shake 0.4 1.5
+  dragon_anim alduin tower_exhale
+  wait 0.8
+  shake 1.0 2.5
+  blur 2.5
+  kill headsman
+  meteors @MQ101AlduinOrbitMarker 30 60
+  switch MQ101AlduinAttackEnableMarker1 1
+  switch dunCGRubbleAMarker 1
+  switch dunCGRubbleBMarker 1
+  switch dunCGRubbleCMarker 1
+  switch dunCGRubbleDMarker 1
+  switch dunCGRubbleEMarker 1
+  switch dunCGHouseBlocker01Marker 1
+  switch dunCGSmokeAMarker 1
+  switch dunCGSmokeBMarker 1
+  switch dunCGSmokeDMarker 1
+  switch dunCGSmokeEMarker 1
+  music combat
+  wait 2.5
+  stage MQ101 20
+
+# ---------------------------------------------------------------------------------------
+# Escape: up the tower with Ralof, through the inn, out with Hadvar.
+
+  start alduin_attacks
+  start townsfolk_panic
+  hide tullius
+  hide elenwen
+  hide justiciar1
+  hide justiciar2
+  hide priestess
+  hide captain
+  anim ralof -
+  anim ulfric -
+  put ralof @MQ101RalofMarker8
+  face ralof player
+  sayrace ralof "Hey, you. Get up! Come on, the gods won't give us another chance!"
+  player_stand
+  player_control 1
+  player_walk_only 0
+  # From here the player can reach the keep any way they like: keep_watch takes over the moment
+  # they go through one of its doors, whatever this thread is waiting for.
+  set friend 0
+  start keep_watch
+  sayw ralof "This way!"
+  objective MQ101 30
+  target MQ101 30 @MQ101RalofMarker10
+  lead ralof @MQ101RalofMarker9 run
+  walk ulfric @MQ101UlfricMarker8 run
+  wait_near @MQ101RalofMarker9 4
+  sayw ralof "Jarl Ulfric! What is that thing? Could the legends be true?"
+  sayw ulfric "Legends don't burn down villages."
+  sayw ralof "Up through the tower, let's go!"
+  lead ralof @MQ101RalofMarker10 run
+  wait_near @MQ101RalofMarker10 4
+  lead ralof @MQ101RalofMarker11 run
+  wait_near @MQ101RalofMarker11 3
+  sayw prisoner3 "We just need to move some of these rocks to clear the way!"
+  # Alduin smashes through the tower wall.
+  dragon_breath_at alduin @MQ101TowerStaggerMarker 3
+  # The wall gives way: stones tumble into the stairwell.
+  switch dunCGARockDebrisREF 1
+  switch dunCGFakeExplosionB02TriggerREF 1
+  sound explosion @MQ101TowerSoundMarker
+  shake 1.0 1.5
+  kill prisoner3
+  wait 2
+  put ralof @MQ101RalofMarker12
+  sayw ralof "See the inn on the other side? Jump through the roof and keep going!"
+  sayw ralof "Go! We'll follow when we can!"
+  target MQ101 30 @MQ101PlayerInnMoveMarker
+  # Jumping from the gap (or walking into it) carries the player down onto the inn's floor
+  # through its burnt-out roof.
+  player_leap @MQ101RalofMarker11+50,20,0 @dunCGObjectiveInn01REF 1.8
+  wait_near @MQ101PlayerInnMoveMarker 5
+  player_leap 0
+  hide ralof
+  # Hadvar and the boy.
+  target MQ101 30 @MQ101HadvarMarker8
+  put hadvar @MQ101HadvarMarker8
+  put gunnar @MQ101GunnarMarker8
+  put haming @MQ101TorriMarker8
+  show haming
+  put torolf @MQ101TorolfMarker8
+  kill torolf
+  wait_near @MQ101HadvarMarker8 14
+  sayw hadvar "Haming, you need to get over here. Now!"
+  sayw hadvar "Still alive, prisoner? Keep close to me if you want to stay that way."
+  sayw hadvar "Gunnar, take care of the boy. I have to find General Tullius and join the defense."
+  sayw gunnar "Gods guide you, Hadvar."
+  hide haming
+  hide gunnar
+  sayw hadvar "Stay close to the wall!"
+  # Hadvar keeps at the player's side all the way to the keep (following, so he can never be
+  # left behind or lost).
+  follow hadvar
+  target MQ101 30 @MQ101HadvartoKeepMarkerF
+  wait_near @MQ101HadvartoKeepMarkerF 14
+  put tullius @MQ101TulliusMarker4
+  show tullius
+  sayw tullius "Hadvar! Into the keep, soldier, we're leaving!"
+  hide tullius
+  sayw hadvar "It's you and me, prisoner. Stay close!"
+  # Ralof made it out of the tower: he runs up and joins the player too.
+  put ralof @MQ101RaloftoKeepMarkerF
+  show ralof
+  follow ralof
+  sayw hadvar "Ralof! You damned traitor. Out of my way!"
+  sayw ralof "We're escaping, Hadvar. You're not stopping us this time."
+  sayw hadvar "Fine. I hope that dragon takes you all to Sovngarde."
+  stage MQ101 40
+  objective MQ101 30 done
+  objective MQ101 50
+  target MQ101 50 @0025FAE
+  target MQ101 50 @0025FB2
+  sayw ralof "You! Come on, into the keep!"
+  sayw hadvar "With me, prisoner. Let's go!"
+  # Both stay with the player up to the doors. Whichever door the player goes through decides
+  # who they escape with (keep_watch, then keep), and that one is waiting just inside.
+  follow ralof
+  follow hadvar
+  end
+
+# The player goes into Helgen Keep (by either door, at any point of the escape): the rest of
+# Helgen's scripts stop and the keep begins, with Ralof or Hadvar inside with them.
+thread keep_watch
+  wait_area helgenkeep_
+  stop main
+  stop friends_inside
+  stop alduin_attacks
+  stop townsfolk_panic
+  player_leap 0
+  start keep
+  end
+
+# After the keep: the friend goes on ahead to Riverwood and out of sight.
+thread friend_leaves
+  if friend == 2 hadvar_leaves
+  walk ralof @MQ102OutsideRiverwoodMarker run
+  wait 25
+  hide ralof
+  end
+  label hadvar_leaves
+  walk hadvar @MQ102OutsideRiverwoodMarker run
+  wait 25
+  hide hadvar
+  end
+
+# Ralof and Hadvar reach their doors and go inside.
+thread friends_inside
+  wait_walk ralof
+  hide ralof
+  wait_walk hadvar
+  hide hadvar
+  end
+
+# Alduin circles Helgen, breathing fire and calling down fireballs, while the player escapes.
+thread alduin_attacks
+  dragon_anim alduin tower_takeoff
+  wait 2
+  label loop
+  # Each run: out to its start, then the strafe, breathing fire on the way through.
+  fly alduin 40 @dunAlduinAPatrolStartSquareREF @dunAlduinAPatrolStrafeStartSquareREF @dunAlduinAPatrolEndStartSquareREF
+  wait_fly_at alduin 2
+  breath_strafe alduin @dunAlduinAPatrolStrafeSquareTargetREF 3
+  meteors @dunCGAlduinAExplosionMarker 25 6
+  wait_fly alduin
+  fly alduin 40 @dunAlduinBPatrolStartTowerREF @dunAlduinBPatrolStrafeStartTowerREF @dunAlduinBPatrolStrafeEndTowerREF
+  wait_fly_at alduin 2
+  breath_strafe alduin @dunAlduinBPatrolStrafeTowerTargetREF 3
+  wait_fly alduin
+  fly alduin 40 @dunCGAlduinApproachMiddleStartMarker @dunCGAlduinAOrbitMarker @dunAlduinCOrbitMarker
+  meteors @dunAlduinCPatrolGroundStrafeTargetREF 25 6
+  wait_fly alduin
+  goto loop
+
+# Helgen's gate opens as the first cart comes up the road.
+thread gate_opener
+  wait_cart_near lead @MQ101HelgenEastGate 40
+  open MQ101HelgenEastGate
+  end
+
+thread townsfolk_panic
+  say vilod "Divines help us!"
+  wait 4
+  say ingrid "It's the End Times! The End Times have come!"
+  wait 5
+  say matlara "By the gods, a dragon! How?"
+  end
+
+# ---------------------------------------------------------------------------------------
+# Helgen Keep.
+
+area helgenkeep_
+named MQ101KeepGate1Ref
+named MQ101KeepGate2Ref
+named MQ101KeepDoor01Ref
+named MQ101LockedCageREF
+named MQ101CageRoomLockedDoor
+named MQ101CollapsingBridgeRef
+named MQ101EndGateTEMP
+actor ralof new Ralof MQ101KeepIntroRalofMarker1
+actor hadvar new Hadvar MQ101KeepIntroHadvarMarker1
+actor gunjar 000B1694
+actor imp_intro1 0005CEEE
+actor imp_intro2 0005CEEC
+actor sons_intro1 0005CEEF
+actor sons_intro2 0005CEED
+actor torturer MQ101TorturerRef
+actor pool_imp1 0004E1CD
+actor pool_imp2 0004E1CB
+actor pool_imp3 0004E1CF
+actor pool_imp4 0004E1D9
+actor pool_imp5 0004E1DB
+actor pool_sons1 0004D368
+actor pool_sons2 0004D367
+actor pool_sons3 0004D36A
+actor pool_sons4 0004D36B
+actor pool_sons5 0004D36C
+actor spider1 0002E2FA
+actor spider2 0002E2FC
+actor spider3 0002E2FD
+actor spider4 00091657
+actor spider5 0009165B
+actor bear MQ101BearRef
+
+thread keep
+  label keep
+  savepoint keep autosave
+  # The temporary gate by the way out (Skyrim lifts it by script): out of the way from the start.
+  hide_obj MQ101EndGateTEMP
+  stage MQ101 200
+  objective MQ101 50 done
+  # Which door: Ralof's double door leads in at the Stormcloak side. (Loading a save made in
+  # the keep keeps the friend chosen then.)
+  if friend == 1 with_ralof
+  if friend == 2 with_hadvar
+  if_near @MQ101KeepIntroSonsPlayerMarker1 12 with_ralof
+  label with_hadvar
+  set friend 2
+  hide ralof
+  put hadvar @MQ101KeepIntroHadvarMarker1a
+  show hadvar
+  goto imperial_side
+  label with_ralof
+  set friend 1
+  hide hadvar
+  put ralof @MQ101KeepIntroRalofMarker1
+  show ralof
+  goto stormcloak_side
+
+# ---- With Ralof ----
+  label stormcloak_side
+  hide imp_intro1
+  hide imp_intro2
+  hide sons_intro1
+  hide sons_intro2
+  anim ralof kneel
+  sayw ralof "Looks like we're the only ones who made it. Was that really a dragon?"
+  anim ralof -
+  sayw ralof "We should keep moving. Come here. Let me see if I can get those bindings off."
+  wait_player_near_actor ralof 2.5
+  player_unbind
+  sayw ralof "There you go. You may as well take Gunjar's gear. He won't be needing it any more."
+  objective MQ101 65
+  target MQ101 65 @MQ101DeadStormcloakMarker
+  give 000A6D7B 1 equip
+  give 000A6D7F 1 equip
+  give 00013790 1 equip
+  sayw ralof "I'm going to see if I can find some way out of here."
+  walk ralof @MQ101KeepIntroRalofMarker1
+  sayw ralof "This one's locked. Let's see about that gate."
+  walk ralof @MQ101KeepIntroHadvarMarker2b
+  wait_walk ralof
+  wait 2
+  # Imperials come to the gate.
+  show imp_intro1
+  show imp_intro2
+  put imp_intro1 @MQ101KeepIntroImperialSoldier1Marker2
+  put imp_intro2 @MQ101KeepIntroImperialSoldier2Marker2
+  sayw imp_intro1 "It's the escaped prisoners!"
+  sayw ralof "It's the Imperials! Take cover!"
+  side ralof player
+  hostile imp_intro1 1
+  hostile imp_intro2 1
+  objective MQ101 65 done
+  wait_dead imp_intro1 imp_intro2
+  sayw ralof "Maybe one of these Imperials had the key."
+  give 000B5178 1
+  open MQ101KeepDoor01Ref
+  sayw ralof "Here we are, found a key. Let's see if it opens that door."
+  goto down_the_stairs
+
+# ---- With Hadvar ----
+  label imperial_side
+  hide sons_intro1
+  hide sons_intro2
+  hide imp_intro1
+  hide imp_intro2
+  sayw hadvar "Looks like we're the only ones who made it."
+  sayw hadvar "We better get moving. Come here. Let me see if I can get those bindings off."
+  wait_player_near_actor hadvar 2.5
+  player_unbind
+  sayw hadvar "There you go. Take a look around, there should be plenty of gear to choose from."
+  objective MQ101 60
+  give 00013ED9 1 equip
+  give 00013ED7 1 equip
+  give 00013EDB 1 equip
+  give 00012EB7 1 equip
+  sayw hadvar "You better get that armor on. Give that sword a few swings, too."
+  objective MQ101 60 done
+  walk hadvar @MQ101KeepIntroHadvarMarker1c
+  wait_walk hadvar
+  show sons_intro1
+  show sons_intro2
+  put sons_intro1 @MQ101KeepIntroStormcloak1Marker1
+  put sons_intro2 @MQ101KeepIntroStormcloak2Marker1a
+  sayw hadvar "Hear that? Stormcloaks. Maybe we can reason with them."
+  side hadvar player
+  hostile sons_intro1 1
+  hostile sons_intro2 1
+  wait_dead sons_intro1 sons_intro2
+  sayw hadvar "I guess that'll teach me to try to reason with a Stormcloak."
+  open MQ101KeepGate1Ref
+  goto down_the_stairs
+
+# ---- Both: the storeroom, the torture room, the caves ----
+  label down_the_stairs
+  savepoint stairs
+  friend_here
+  stage MQ101 300
+  objective MQ101 100
+  target MQ101 100 @MQ101KeepFriendMarker3
+  open MQ101KeepGate2Ref
+  friend_lead @MQ101KeepFriendMarker3 run
+  wait_near @MQ101KeepFriendMarker3 5
+  friend_say "Let's see where this goes."
+  friend_lead @MQ101KeepFriendMarker3b
+  wait_near @MQ101KeepFriendMarker3b 6
+  if friend == 1 ralof_storeroom
+  friend_say "A storeroom. See if you can find any potions. We'll need them."
+  goto storeroom_done
+  label ralof_storeroom
+  friend_say "An old storeroom. See if you can find some potions. Might come in handy."
+  label storeroom_done
+  give 0003EADD 2
+  target MQ101 100 @MQ101KeepFriendMarker4
+  friend_lead @MQ101KeepFriendMarker4
+  wait_near @MQ101KeepFriendMarker4 6
+  # The torture room.
+  if friend == 1 ralof_torture
+  friend_say "The torture room. Gods, I wish we didn't need these...."
+  goto torture_fight
+  label ralof_torture
+  friend_say "Troll's blood! It's a torture room."
+  label torture_fight
+  sayw torturer "You fellows happened along just in time. These boys seemed a bit upset at how I've been entertaining their comrades."
+  if friend == 2 torture_imperial
+  hostile torturer 1
+  wait_dead torturer
+  goto torture_done
+  label torture_imperial
+  sayw torturer "Leave me to my work. Unless you plan to stay and help?"
+  label torture_done
+  friend_say "Wait a second. Looks like there's something in this cage."
+  give 0000000A 3
+  target MQ101 100 @MQ101KeepFriendMarker5
+  friend_lead @MQ101KeepFriendMarker5
+  wait_near @MQ101KeepFriendMarker5 6
+  friend_lead @MQ101KeepFriendMarker5a
+  wait_near @MQ101KeepFriendMarker5a 6
+  # The pool room: whoever is on the other side.
+  savepoint pool
+  friend_here
+  friend_say "Hear that?"
+  if friend == 1 pool_imperials
+  show pool_sons1
+  show pool_sons2
+  show pool_sons3
+  hostile pool_sons1 1
+  hostile pool_sons2 1
+  hostile pool_sons3 1
+  friend_lead @MQ101KeepFriendMarker6
+  wait_dead pool_sons1 pool_sons2 pool_sons3
+  goto pool_done
+  label pool_imperials
+  show pool_imp1
+  show pool_imp2
+  show pool_imp3
+  hostile pool_imp1 1
+  hostile pool_imp2 1
+  hostile pool_imp3 1
+  friend_lead @MQ101KeepFriendMarker6
+  wait_dead pool_imp1 pool_imp2 pool_imp3
+  label pool_done
+  target MQ101 100 @MQ101KeepFriendMarker6a
+  friend_lead @MQ101KeepFriendMarker6a
+  wait_near @MQ101KeepFriendMarker6a 6
+  friend_say "Damn, that dragon doesn't give up easy."
+  shake 0.8 2
+  hide_obj MQ101CollapsingBridgeRef
+  friend_say "Damn it. No going back that way."
+  friend_say "We'd better push on. I'm sure the others will find another way out."
+  # The caves.
+  savepoint caves
+  friend_here
+  target MQ101 100 @MQ101KeepFriendMarker7a
+  friend_lead @MQ101KeepFriendMarker7
+  wait_near @MQ101KeepFriendMarker7 6
+  friend_lead @MQ101KeepFriendMarker7a
+  wait_near @MQ101KeepFriendMarker7a 6
+  friend_lead @MQ101KeepFriendMarker9a
+  wait_near @MQ101KeepFriendMarker9a 7
+  friend_say "I hate those damn things. Too many eyes, you know?"
+  hostile spider1 1
+  hostile spider2 1
+  hostile spider3 1
+  hostile spider4 1
+  hostile spider5 1
+  friend_lead @MQ101KeepFriendMarker9
+  wait_dead spider1 spider2 spider3 spider4 spider5
+  friend_say "What next, giant snakes?"
+  friend_lead @MQ101KeepFriendMarker10
+  wait_near @MQ101KeepFriendMarker10 6
+  # The bear.
+  savepoint bear
+  friend_here
+  friend_say "Hold up. There's a bear just ahead. See her?"
+  friend_say "I'd rather not tangle with her right now."
+  anim bear kneel
+  target MQ101 100 @MQ101KeepFriendMarker13
+  friend_lead @MQ101KeepFriendMarker12
+  wait_near @MQ101KeepFriendMarker12 6
+  friend_lead @MQ101KeepFriendMarker13
+  wait_near @MQ101KeepFriendMarker13 6
+  friend_say "Whew. That was close."
+  target MQ101 100 @MQ101HelgenEndMarker
+  friend_lead @MQ101KeepFriendMarker13a
+  wait_near @MQ101KeepFriendMarker13a 7
+  friend_say "This looks like the way out! I was starting to wonder if we'd ever make it."
+  hide_obj MQ101EndGateTEMP
+  friend_lead @MQ101HelgenEndMarker
+  wait_area helgen_
+  goto outside
+
+# ---------------------------------------------------------------------------------------
+# Out of the cave: Alduin flies away north, and Before the Storm begins.
+
+  label outside
+  savepoint outside autosave
+  stage MQ101 900
+  objective MQ101 100 done
+  if friend == 2 out_hadvar
+  put ralof @MQ101ChargenExitHideMarker
+  show ralof
+  goto out_dragon
+  label out_hadvar
+  put hadvar @MQ101ChargenExitHideMarker
+  show hadvar
+  label out_dragon
+  friend_say "Wait!"
+  show alduin
+  fly alduin 45 @MQ101AlduinExitPatrolStartMarker @MQ101AlduinExitPatrolMarker1
+  wait_fly alduin
+  hide alduin
+  friend_say "Looks like he's gone for good this time."
+  complete MQ101
+  start_quest MQ102
+  objective MQ102 10
+  target MQ102 10 @MQ102OutsideRiverwoodMarker
+  # Pointed towards Riverwood, and the two of them part ways here.
+  if friend == 2 split_hadvar
+  friend_say "My sister Gerdur runs the mill in Riverwood, just up the road. I'm sure she'd help you out."
+  friend_say "It's probably best if we split up. Good luck. I wouldn't have made it without your help today."
+  goto split_done
+  label split_hadvar
+  friend_say "Closest town from here is Riverwood. My uncle's the blacksmith there. I'm sure he'd help you out."
+  friend_say "It's probably best if we split up. Good luck. I wouldn't have made it without your help today."
+  label split_done
+  start friend_leaves
+  end

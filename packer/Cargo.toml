@@ -1,0 +1,23 @@
+[package]
+name = "wiiu-pack"
+version = "0.2.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Builds a Wii U asset pack from Mudcrab's converted Skyrim output"
+
+[dependencies]
+# Mudcrab's own data contracts (the cell cache layout), from the clone next to this folder.
+shared = { path = "../mudcrab/crates/shared" }
+rkyv = "0.8.18"
+rusqlite = { version = "0.32", features = ["bundled"] }
+zstd = "0.13"
+texture2ddecoder = "0.1.2"
+texpresso = "2.0.2"
+basis-universal = "0.3"
+gltf = { version = "1.4", default-features = false, features = ["utils", "extras", "names"] }
+serde_json = "1"
+lz4_flex = "0.11"
+miniz_oxide = "0.8"
+
+[profile.release]
+opt-level = 3
