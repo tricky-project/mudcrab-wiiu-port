@@ -1,91 +1,74 @@
 # Mudcrab Wii U Port
 
-An unofficial homebrew port of Skyrim that runs natively on the Wii U through Aroma.
+An unofficial homebrew port that runs Skyrim Special Edition's opening on the Wii U (Aroma).
+It is built from **your own copy of the game**: this repository has only code. There are no game
+files in it, and none come with the installer. Everything is made on your PC from the game you own.
 
-**This is an early build.** Expect bugs. Regular updates are planned.
+This project is not affiliated with or endorsed by Bethesda Softworks, ZeniMax Media or Nintendo.
 
-**No game files are included.** You need your own PC copy of Skyrim Special Edition or Anniversary Edition. The Windows installer converts your copy and puts it on your SD card.
+## Playing it
 
-## Download
+Download `MudcrabWiiUPortSetup-1.0.exe` from the [Releases](../../releases) page and run it.
+You need:
 
-Get `MudcrabWiiUPortSetup.exe` from the [latest release](../../releases/latest).
+- Windows 10 or 11
+- Skyrim Special Edition installed (tested with 1.5.97 and 1.6)
+- A Wii U running Aroma, and an SD card
 
-## What you'll need
+The installer finds your game, builds the Wii U version from it (this takes a while) and copies it
+to your SD card. Windows may say "Windows protected your PC" because the installer isn't signed:
+choose **More info**, then **Run anyway**.
 
-- A Wii U with Aroma installed
-- A 32GB FAT32 SD card
-- A Windows PC with about 70GB free
-- Your own copy of Skyrim Special Edition or Anniversary Edition (Steam or GOG)
+## What's in here
 
-## Installing
-
-1. **Back up your SD card.**
-2. Put the SD card in your PC and run `MudcrabWiiUPortSetup.exe`.
-3. Follow the steps. The installer finds your game, checks your SD card, builds the Wii U files and copies them over.
-4. Put the card back in your Wii U and open **Mudcrab Wii U Port** from the Wii U Menu.
-
-The first conversion takes several hours. You can pause it and resume later.
-
-Solstheim is optional. It's off by default and adds about 8GB.
-
-## What's working
-
-- The full Skyrim map, streamed in as you walk, with no loading screens in the open world
-- All the walled cities and around 650 interiors
-- The opening quest, from the cart ride through Helgen to Riverwood, plus Bleak Falls Barrow
-- First and third person
-- NPCs with schedules, voiced dialogue and shops
-- Melee combat, blocking, the Flames spell, hostile wildlife and looting
-- GamePad map with fast travel, journal, inventory and saving
-- Day/night cycle, music and sound effects
-
-## Performance
-
-60fps is achievable in some regions with the graphics settings turned down. Busy towns and some interiors still drop well below that. The graphics options are on the main menu.
-
-## Controls
-
-These follow the Switch version of Skyrim.
-
-| Button | Action |
+| Folder | What it is |
 | --- | --- |
-| Left stick | Move (click to sneak) |
-| Right stick | Look (click to switch first/third person) |
-| A | Activate |
-| B | Inventory |
-| X | Jump |
-| Y | Draw or sheathe weapon |
-| ZR | Attack (hold for a power attack) |
-| ZL | Block, or cast Flames if it's in your left hand |
-| L (hold) | Sprint |
-| R | Shout (not in the game yet) |
-| + | Pause menu, including saving |
-| - | Wait |
-| D-pad up | Switch left hand between empty and Flames |
-| D-pad down, left, right | Potions |
+| `runtime` | The Wii U app (C, devkitPro/wut, GX2). Shaders in `runtime/shaders`, compiled to `runtime/data` with CafeGLSL. |
+| `packer` | `wiiu-pack` (Rust): turns Mudcrab's converted game data into the Wii U pack. `packer/quests` holds the quest scripts. |
+| `installer` | The Windows setup (Rust, eframe), which carries the converter, the packer and the Wii U app. |
 
-## Known issues
+## Building from source
 
-- Only the opening of the main quest is fully scripted, with more quests to come
-- Shouts aren't in yet
-- In third person, your character always wears the prisoner rags and doesn't show a weapon
-- Some buildings and props glitch at a distance
+You need:
 
-## Reporting a bug
+- [Rust](https://rustup.rs) (stable)
+- [devkitPro](https://devkitpro.org/wiki/Getting_Started) with devkitPPC and wut (`wiiu-dev`)
+- [ffmpeg](https://ffmpeg.org) on your PATH (the packer uses it for sound, music and voices)
+- [Mudcrab](https://github.com/Mudcrab-Team/mudcrab), which provides the converter and the data
+  layout the packer reads. Clone it into a folder called `mudcrab` at the top of this repository:
 
-Open an [issue](../../issues), or message [u/tricky_project](https://www.reddit.com/user/tricky_project) on Reddit. Please include:
+  ```
+  git clone https://github.com/Mudcrab-Team/mudcrab.git mudcrab
+  cd mudcrab
+  git checkout 805777d737a1e677d388fa19b31c9b2ed63f704e
+  ```
 
-- What happened, and where you were in the game
-- The zip from the installer's bug report button (it never includes game files or saves)
+  That is the exact commit this release was built against, unchanged.
 
-## Credits
+Then, from PowerShell at the top of the repository:
 
-Built on [Mudcrab](https://github.com/Mudcrab-Team/mudcrab) by the Mudcrab Team, an open-source project licensed under GPL-3.0.
+```
+powershell -ExecutionPolicy Bypass -File .\installer\build-installer.ps1
+```
+
+This builds the converter, the packer and the Wii U app, and writes
+`installer\dist\MudcrabWiiUPortSetup-<version>.exe`.
+
+To build only the Wii U app, from devkitPro's MSYS2 shell:
+
+```
+cd runtime
+make
+```
 
 ## Licence
 
-GPL-3.0. See [LICENSE](LICENSE).
+GPL-3.0-or-later (see `LICENSE`), the same as Mudcrab, on which this is built.
 
-## Disclaimer
+## Credits
 
-This is a free, non-commercial fan project. It is not affiliated with or endorsed by Bethesda, ZeniMax or Nintendo. Skyrim and The Elder Scrolls are trademarks of their respective owners.
+- [Mudcrab](https://github.com/Mudcrab-Team/mudcrab) by the Mudcrab Team: the converter and the
+  data formats this port builds on.
+- [devkitPro](https://devkitpro.org) and [wut](https://github.com/devkitPro/wut): the Wii U toolchain.
+- [CafeGLSL](https://github.com/Exzap/CafeGLSL): the GLSL to GX2 shader compiler.
+- DejaVu Serif (Bitstream Vera licence): the in-game text font.

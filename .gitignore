@@ -1,0 +1,22 @@
+# Build output
+target/
+runtime/build/
+*.elf
+*.rpx
+*.wuhb
+installer/payload/
+installer/dist/
+
+# Mudcrab is cloned here to build (see README), not part of this repository
+mudcrab/
+
+# Anything made from the game files: never upload these
+converted/
+converted.assets-cache/
+extracted/
+sdcard/
+sdcard-full/
+convert-report.json
+*.lock
+!Cargo.lock
+vanilla*
